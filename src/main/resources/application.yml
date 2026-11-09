@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: montra-receipt-processor
+  main:
+    banner-mode: off
+    web-application-type: none
+  cloud:
+    function:
+      definition: processReceipts
