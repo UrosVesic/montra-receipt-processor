@@ -1,12 +1,17 @@
 package com.urosvesic.montra.receiptprocessor
 
 import com.amazonaws.services.lambda.runtime.events.SQSEvent
+import com.urosvesic.montra.receiptprocessor.upload.ReceiptUpload
+import com.urosvesic.montra.receiptprocessor.upload.ReceiptUploadRepository
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
-class ReceiptProcessorApplicationTest {
+class ReceiptEventProcessorTest {
 
-    private val function = ReceiptProcessorApplication().processReceipts()
+    private val saved = mutableListOf<ReceiptUpload>()
+    private val processor = ReceiptEventProcessor(object : ReceiptUploadRepository {
+        override fun save(upload: ReceiptUpload): Boolean = saved.add(upload)
+    })
 
     private fun message(id: String, body: String) = SQSEvent.SQSMessage().apply {
         messageId = id
@@ -31,8 +36,20 @@ class ReceiptProcessorApplicationTest {
             )
         }
 
-        val response = function.apply(event)
+        val response = processor.process(event)
 
         assertEquals(listOf("bad", "bad-key"), response.batchItemFailures.map { it.itemIdentifier })
+        assertEquals(
+            listOf(
+                ReceiptUpload(
+                    userId = "abc-123",
+                    fileId = "0b1c2d3e-0000-4000-8000-000000000000.jpg",
+                    bucket = "montra-receipts-288761758415",
+                    s3Key = "receipts/abc-123/0b1c2d3e-0000-4000-8000-000000000000.jpg",
+                    sizeBytes = 1234,
+                ),
+            ),
+            saved,
+        )
     }
 }

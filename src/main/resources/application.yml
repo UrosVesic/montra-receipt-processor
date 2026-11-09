@@ -7,3 +7,19 @@ spring:
   cloud:
     function:
       definition: processReceipts
+  # Loads every parameter under the prefix as a property:
+  # /montra/receipt-processor/db-password -> ${db-password}
+  config:
+    import: "aws-parameterstore:/montra/receipt-processor/"
+  datasource:
+    # Supabase transaction pooler: prepared statements aren't supported -> prepareThreshold=0
+    url: jdbc:postgresql://${DB_HOST:aws-0-eu-west-1.pooler.supabase.com}:${DB_PORT:6543}/${DB_NAME:postgres}?sslmode=require&prepareThreshold=0
+    username: ${DB_USER:postgres.tzphjrfypqwwbaktfdho}
+    password: ${db-password}
+    hikari:
+      # one Lambda instance handles one batch at a time -> one connection is enough
+      maximum-pool-size: 1
+      minimum-idle: 0
+      # the pooler drops idle connections; don't keep them for long
+      idle-timeout: 60000
+      max-lifetime: 300000

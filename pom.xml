@@ -19,10 +19,13 @@
     <properties>
         <!-- bytecode target; runs on the java25 Lambda runtime -->
         <java.version>21</java.version>
+        <!-- Main-Class for the shaded jar (FunctionInvoker uses it to find the Boot app) -->
+        <start-class>com.urosvesic.montra.receiptprocessor.ReceiptProcessorApplicationKt</start-class>
         <kotlin.version>2.4.21</kotlin.version>
         <spring-cloud.version>2025.1.4</spring-cloud.version>
         <aws-lambda-java-events.version>3.16.1</aws-lambda-java-events.version>
         <aws-lambda-java-core.version>1.4.1</aws-lambda-java-core.version>
+        <spring-cloud-aws.version>4.2.1</spring-cloud-aws.version>
     </properties>
 
     <dependencyManagement>
@@ -34,6 +37,13 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
+            <dependency>
+                <groupId>io.awspring.cloud</groupId>
+                <artifactId>spring-cloud-aws-dependencies</artifactId>
+                <version>${spring-cloud-aws.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 
@@ -41,6 +51,38 @@
         <dependency>
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-function-adapter-aws</artifactId>
+            <exclusions>
+                <!-- not needed on Lambda; keeps the jar under the 50 MB direct-upload limit -->
+                <exclusion>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-webflux</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-jackson</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-jdbc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <!-- spring.config.import=aws-parameterstore: (DB password) -->
+        <dependency>
+            <groupId>io.awspring.cloud</groupId>
+            <artifactId>spring-cloud-aws-starter-parameter-store</artifactId>
+            <exclusions>
+                <!-- async Netty client is unused; the sync Apache client is enough -->
+                <exclusion>
+                    <groupId>software.amazon.awssdk</groupId>
+                    <artifactId>netty-nio-client</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>com.amazonaws</groupId>
@@ -113,21 +155,6 @@
                             </excludes>
                         </filter>
                     </filters>
-                    <transformers>
-                        <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
-                        <transformer implementation="org.apache.maven.plugins.shade.resource.AppendingTransformer">
-                            <resource>META-INF/spring.handlers</resource>
-                        </transformer>
-                        <transformer implementation="org.apache.maven.plugins.shade.resource.AppendingTransformer">
-                            <resource>META-INF/spring.schemas</resource>
-                        </transformer>
-                        <transformer implementation="org.apache.maven.plugins.shade.resource.AppendingTransformer">
-                            <resource>META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports</resource>
-                        </transformer>
-                        <transformer implementation="org.apache.maven.plugins.shade.resource.properties.PropertiesTransformer">
-                            <resource>META-INF/spring.factories</resource>
-                        </transformer>
-                    </transformers>
                 </configuration>
                 <executions>
                     <execution>
