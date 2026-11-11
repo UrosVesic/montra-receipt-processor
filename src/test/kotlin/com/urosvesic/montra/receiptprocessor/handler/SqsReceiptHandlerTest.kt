@@ -1,17 +1,23 @@
-package com.urosvesic.montra.receiptprocessor
+package com.urosvesic.montra.receiptprocessor.handler
 
 import com.amazonaws.services.lambda.runtime.events.SQSEvent
-import com.urosvesic.montra.receiptprocessor.upload.ReceiptUpload
-import com.urosvesic.montra.receiptprocessor.upload.ReceiptUploadRepository
+import com.urosvesic.montra.receiptprocessor.processing.service.ReceiptProcessingService
+import com.urosvesic.montra.receiptprocessor.receipt.model.ReceiptUpload
+import com.urosvesic.montra.receiptprocessor.receipt.service.ReceiptUploadService
+import io.mockk.every
+import io.mockk.just
+import io.mockk.mockk
+import io.mockk.runs
+import io.mockk.verify
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import tools.jackson.module.kotlin.jacksonMapperBuilder
 
-class ReceiptEventProcessorTest {
+class SqsReceiptHandlerTest {
 
-    private val saved = mutableListOf<ReceiptUpload>()
-    private val processor = ReceiptEventProcessor(object : ReceiptUploadRepository {
-        override fun save(upload: ReceiptUpload): Boolean = saved.add(upload)
-    })
+    private val uploadService = mockk<ReceiptUploadService>()
+    private val processingService = mockk<ReceiptProcessingService>()
+    private val handler = SqsReceiptHandler(uploadService, processingService, jacksonMapperBuilder().build())
 
     private fun message(id: String, body: String) = SQSEvent.SQSMessage().apply {
         messageId = id
@@ -27,6 +33,9 @@ class ReceiptEventProcessorTest {
 
     @Test
     fun `valid, test and malformed messages`() {
+        every { uploadService.register(any()) } returns true
+        every { processingService.process(any()) } just runs
+
         val event = SQSEvent().apply {
             records = listOf(
                 message("ok", s3Body),
@@ -36,11 +45,11 @@ class ReceiptEventProcessorTest {
             )
         }
 
-        val response = processor.process(event)
+        val response = handler.handle(event)
 
         assertEquals(listOf("bad", "bad-key"), response.batchItemFailures.map { it.itemIdentifier })
-        assertEquals(
-            listOf(
+        verify(exactly = 1) {
+            uploadService.register(
                 ReceiptUpload(
                     userId = "abc-123",
                     fileId = "0b1c2d3e-0000-4000-8000-000000000000.jpg",
@@ -48,8 +57,7 @@ class ReceiptEventProcessorTest {
                     s3Key = "receipts/abc-123/0b1c2d3e-0000-4000-8000-000000000000.jpg",
                     sizeBytes = 1234,
                 ),
-            ),
-            saved,
-        )
+            )
+        }
     }
 }

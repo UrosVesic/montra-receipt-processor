@@ -1,4 +1,4 @@
-package com.urosvesic.montra.receiptprocessor.dto
+package com.urosvesic.montra.receiptprocessor.handler.dto
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty

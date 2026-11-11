@@ -1,0 +1,144 @@
+{
+  "type": "object",
+  "properties": {
+    "businessName": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Name of the seller/merchant as printed, e.g. NAFTNA INDUSTRIJA SRBIJE or VOJIN CUCIĆ PR KORČAGIN KAFANE BEOGRAD"
+    },
+    "taxId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Seller tax id (PIB), 9 digits. Not the registration number (Matični broj)"
+    },
+    "locationName": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Shop/branch/location name if printed, e.g. 1052766-БС Пожаревац 1"
+    },
+    "address": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "city": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "posTime": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Purchase date and time as ISO 8601 local time, e.g. 2024-12-22T13:50:21 (use T00:00:00 if only a date is printed). Prefer ПФР време on fiscal receipts."
+    },
+    "invoiceNumber": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Receipt, invoice or order number, e.g. ПФР број рачуна K4U698N4-K4U698N4-809"
+    },
+    "transactionType": {
+      "type": "string",
+      "enum": [
+        "SALE",
+        "REFUND"
+      ],
+      "description": "REFUND for ПРОМЕТ-РЕФУНДАЦИЈА or a refund/credit note, otherwise SALE"
+    },
+    "payments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "OTHER",
+              "CASH",
+              "CARD",
+              "CHECK",
+              "WIRE_TRANSFER",
+              "VOUCHER",
+              "MOBILE_MONEY"
+            ]
+          },
+          "amount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "type",
+          "amount"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "totalAmount": {
+      "type": "number",
+      "description": "Final amount paid (ЗА УПЛАТУ / Укупан износ / UKUPNO / Ukupno sa PDV-om). Not the tax total."
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Item name exactly as printed, without the trailing tax label in parentheses"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "unitPrice": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "taxLabel": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Tax label letter from the item line, e.g. Ђ, Е, А; null if none"
+          },
+          "taxRate": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Percent from the tax table for this label, e.g. 20"
+          },
+          "vatAmount": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "total"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "totalAmount",
+    "items",
+    "transactionType"
+  ],
+  "additionalProperties": false
+}

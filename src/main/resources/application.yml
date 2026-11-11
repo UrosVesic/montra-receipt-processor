@@ -9,6 +9,7 @@ spring:
       definition: processReceipts
   # Loads every parameter under the prefix as a property:
   # /montra/receipt-processor/db-password -> ${db-password}
+  # /montra/receipt-processor/typesafe-api-key -> ${typesafe-api-key}
   config:
     import: "aws-parameterstore:/montra/receipt-processor/"
   datasource:
@@ -23,3 +24,16 @@ spring:
       # the pooler drops idle connections; don't keep them for long
       idle-timeout: 60000
       max-lifetime: 300000
+  ai:
+    typesafe:
+      api-key: ${typesafe-api-key}
+      timeout: 10s
+      retry:
+        max-retries: 2
+        # keep well inside the 60 s Lambda timeout (Bedrock can take up to 40 s)
+        total-timeout: 15s
+
+montra:
+  bedrock:
+    # EU cross-region inference profile (requests stay in EU regions)
+    model-id: eu.anthropic.claude-haiku-4-5-20251001-v1:0

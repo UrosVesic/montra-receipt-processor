@@ -26,6 +26,7 @@
         <aws-lambda-java-events.version>3.16.1</aws-lambda-java-events.version>
         <aws-lambda-java-core.version>1.4.1</aws-lambda-java-core.version>
         <spring-cloud-aws.version>4.2.1</spring-cloud-aws.version>
+        <typesafe.version>0.4.0</typesafe.version>
     </properties>
 
     <dependencyManagement>
@@ -84,6 +85,34 @@
                 </exclusion>
             </exclusions>
         </dependency>
+        <!-- fallback OCR: no Spring Cloud AWS starter for Rekognition; plain SDK client -->
+        <dependency>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>rekognition</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>software.amazon.awssdk</groupId>
+                    <artifactId>netty-nio-client</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!-- receipt categorization (Jev, TypeSafe AI); auto-configures TypeSafeClient -->
+        <dependency>
+            <groupId>org.springaicommunity</groupId>
+            <artifactId>spring-ai-starter-typesafe</artifactId>
+            <version>${typesafe.version}</version>
+        </dependency>
+        <!-- Bedrock Converse with native structured output (outputConfig JSON schema) -->
+        <dependency>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>bedrockruntime</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>software.amazon.awssdk</groupId>
+                    <artifactId>netty-nio-client</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
         <dependency>
             <groupId>com.amazonaws</groupId>
             <artifactId>aws-lambda-java-events</artifactId>
@@ -110,6 +139,12 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.mockk</groupId>
+            <artifactId>mockk-jvm</artifactId>
+            <version>1.14.12</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
