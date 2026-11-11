@@ -3,12 +3,12 @@ package com.urosvesic.montra.receiptprocessor.receipt.service
 import com.urosvesic.montra.receiptprocessor.receipt.model.ExtractionMethod
 import com.urosvesic.montra.receiptprocessor.receipt.model.ReceiptUpload
 import com.urosvesic.montra.receiptprocessor.receipt.model.UploadStatus
-import com.urosvesic.montra.receiptprocessor.receipt.repository.ReceiptUploadRepository
+import com.urosvesic.montra.receiptprocessor.receipt.repository.ReceiptAttachmentRepository
 import java.util.UUID
 import org.springframework.stereotype.Service
 
 @Service
-class ReceiptUploadService(private val uploads: ReceiptUploadRepository) {
+class ReceiptUploadService(private val uploads: ReceiptAttachmentRepository) {
 
     /**
      * Records the upload as RECEIVED. Returns true if it still needs processing: either it's

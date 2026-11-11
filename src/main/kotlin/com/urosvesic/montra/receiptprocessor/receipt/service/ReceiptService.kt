@@ -9,7 +9,7 @@ import com.urosvesic.montra.receiptprocessor.receipt.model.ReceiptStatus
 import com.urosvesic.montra.receiptprocessor.receipt.model.ReceiptUpload
 import com.urosvesic.montra.receiptprocessor.receipt.model.SavedReceipt
 import com.urosvesic.montra.receiptprocessor.receipt.repository.ReceiptRepository
-import com.urosvesic.montra.receiptprocessor.receipt.repository.ReceiptUploadRepository
+import com.urosvesic.montra.receiptprocessor.receipt.repository.ReceiptAttachmentRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import tools.jackson.databind.json.JsonMapper
@@ -17,7 +17,7 @@ import tools.jackson.databind.json.JsonMapper
 @Service
 class ReceiptService(
     private val receiptRepository: ReceiptRepository,
-    private val receiptUploadRepository: ReceiptUploadRepository,
+    private val receiptAttachmentRepository: ReceiptAttachmentRepository,
     private val jsonMapper: JsonMapper,
 ) {
 
@@ -34,7 +34,7 @@ class ReceiptService(
         category: ReceiptCategory,
     ): SavedReceipt {
         val saved = save(upload.userId, ReceiptSource.OCR_LLM, status, category, receipt)
-        receiptUploadRepository.updateProcessed(upload.s3Key, ExtractionMethod.OCR_LLM, saved.id, error = null)
+        receiptAttachmentRepository.updateProcessed(upload.s3Key, ExtractionMethod.OCR_LLM, saved.id, error = null)
         return saved
     }
 

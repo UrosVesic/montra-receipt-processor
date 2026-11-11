@@ -7,8 +7,13 @@ import java.util.UUID
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
 
+/**
+ * Scans (kind SCAN) in montra.receipt_attachments: images uploaded to be read by OCR + LLM.
+ * The same table also holds photos attached through montra-api (kind PHOTO); their keys live
+ * under attachments/, so they never collide with the receipts/ keys handled here.
+ */
 @Repository
-class ReceiptUploadRepository(private val jdbc: JdbcClient) {
+class ReceiptAttachmentRepository(private val jdbc: JdbcClient) {
 
     /**
      * Atomically inserts the upload (status RECEIVED) or, if one with this S3 key already
@@ -20,14 +25,13 @@ class ReceiptUploadRepository(private val jdbc: JdbcClient) {
     fun insertOrGetStatus(upload: ReceiptUpload): UploadStatus =
         jdbc.sql(
             """
-            insert into montra.receipt_uploads (user_id, file_id, bucket, s3_key, size_bytes)
-            values (:userId, :fileId, :bucket, :s3Key, :sizeBytes)
+            insert into montra.receipt_attachments (user_id, bucket, s3_key, size_bytes, kind, status)
+            values (:userId, :bucket, :s3Key, :sizeBytes, 'SCAN', 'RECEIVED')
             on conflict (s3_key) do update set s3_key = excluded.s3_key
             returning status
             """.trimIndent(),
         )
             .param("userId", upload.userId)
-            .param("fileId", upload.fileId)
             .param("bucket", upload.bucket)
             .param("s3Key", upload.s3Key)
             .param("sizeBytes", upload.sizeBytes)
@@ -38,7 +42,7 @@ class ReceiptUploadRepository(private val jdbc: JdbcClient) {
     fun updateProcessed(s3Key: String, method: ExtractionMethod, receiptId: UUID, error: String?) {
         jdbc.sql(
             """
-            update montra.receipt_uploads
+            update montra.receipt_attachments
             set status = 'PROCESSED', method = :method, receipt_id = :receiptId,
                 error = :error, processed_at = now()
             where s3_key = :s3Key
@@ -54,7 +58,7 @@ class ReceiptUploadRepository(private val jdbc: JdbcClient) {
     fun updateFailed(s3Key: String, error: String) {
         jdbc.sql(
             """
-            update montra.receipt_uploads
+            update montra.receipt_attachments
             set status = 'FAILED', error = :error, processed_at = now()
             where s3_key = :s3Key
             """.trimIndent(),
