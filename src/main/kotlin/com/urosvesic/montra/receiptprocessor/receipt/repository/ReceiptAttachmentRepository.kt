@@ -1,6 +1,7 @@
 package com.urosvesic.montra.receiptprocessor.receipt.repository
 
 import com.urosvesic.montra.receiptprocessor.receipt.model.ExtractionMethod
+import com.urosvesic.montra.receiptprocessor.receipt.model.PhotoAttachment
 import com.urosvesic.montra.receiptprocessor.receipt.model.ReceiptUpload
 import com.urosvesic.montra.receiptprocessor.receipt.model.UploadStatus
 import java.util.UUID
@@ -67,4 +68,34 @@ class ReceiptAttachmentRepository(private val jdbc: JdbcClient) {
             .param("s3Key", s3Key)
             .update()
     }
+
+    /**
+     * Inserts a PHOTO row unless one with this S3 key exists (montra-api's confirm call may have
+     * won the race) or the receipt is gone / belongs to another user. Returns true if a row was
+     * written; false means there is nothing left to do for this message.
+     */
+    fun insertPhotoIfAbsent(photo: PhotoAttachment): Boolean =
+        jdbc.sql(
+            """
+            insert into montra.receipt_attachments
+                (user_id, receipt_id, bucket, s3_key, size_bytes, content_type, kind, status)
+            select :userId, r.id, :bucket, :s3Key, :sizeBytes, :contentType, 'PHOTO', 'ATTACHED'
+            from montra.receipts r
+            where r.id = :receiptId and r.user_id = :userId
+            on conflict (s3_key) do nothing
+            """.trimIndent(),
+        )
+            .param("userId", photo.userId)
+            .param("receiptId", photo.receiptId)
+            .param("bucket", photo.bucket)
+            .param("s3Key", photo.s3Key)
+            .param("sizeBytes", photo.sizeBytes)
+            .param("contentType", photo.contentType)
+            .update() > 0
+
+    fun photoExists(s3Key: String): Boolean =
+        jdbc.sql("select exists (select 1 from montra.receipt_attachments where s3_key = :s3Key)")
+            .param("s3Key", s3Key)
+            .query(Boolean::class.java)
+            .single()
 }
