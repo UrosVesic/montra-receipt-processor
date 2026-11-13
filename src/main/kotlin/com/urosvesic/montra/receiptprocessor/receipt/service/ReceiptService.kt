@@ -54,8 +54,7 @@ class ReceiptService(
 
         // Cheap read first so the common duplicate case does no write. A concurrent insert
         // between this read and the upsert is still handled correctly by the upsert.
-        receipt.header.invoiceNumber
-            ?.let { receiptRepository.findIdByInvoiceNumber(userId, it) }
+        receiptRepository.findIdByInvoiceNumber(userId, receipt.header.invoiceNumber)
             ?.let { return SavedReceipt(it, created = false) }
 
         val saved = receiptRepository.upsert(userId, source, status, category, receipt, paymentsJson)

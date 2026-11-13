@@ -46,7 +46,7 @@
         "string",
         "null"
       ],
-      "description": "Receipt, invoice or order number, e.g. ПФР број рачуна K4U698N4-K4U698N4-809"
+      "description": "Receipt, invoice or order number, e.g. ПФР број рачуна K4U698N4-K4U698N4-809. null if none is printed; never invent one."
     },
     "transactionType": {
       "type": "string",

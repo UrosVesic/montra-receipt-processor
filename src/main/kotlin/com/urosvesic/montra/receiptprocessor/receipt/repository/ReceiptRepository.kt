@@ -38,7 +38,7 @@ class ReceiptRepository(private val jdbc: JdbcClient) {
                 :userId, :source, :status, :taxId, :businessName, :locationName, :address, :city,
                 :posTime, :invoiceType, :transactionType, cast(:payments as jsonb), :invoiceNumber,
                 :totalAmount, :sdcTime, :journal, :verificationUrl, :category)
-            on conflict (user_id, invoice_number) where invoice_number is not null
+            on conflict (user_id, invoice_number)
             do update set user_id = excluded.user_id
             returning id, (xmax = 0) as created
             """.trimIndent(),

@@ -8,7 +8,9 @@ import com.urosvesic.montra.receiptprocessor.receipt.model.TransactionType
 import java.math.BigDecimal
 import java.time.OffsetDateTime
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class LlmMappersTest {
@@ -57,18 +59,29 @@ class LlmMappersTest {
             payments = listOf(LlmPayment("BITCOIN", BigDecimal.TEN), LlmPayment("CASH", null)),
             totalAmount = null,
             items = listOf(LlmItem(name = " Hleb ", total = BigDecimal("89.99"))),
-            invoiceNumber = "  ",
+            invoiceNumber = " INV-1 ",
             posTime = "yesterday",
         ).toFiscalReceipt(journal = "x")
 
         assertEquals(TransactionType.SALE, receipt.header.transactionType)
         assertEquals(listOf(PaymentType.OTHER), receipt.header.payments.map { it.type })
         assertEquals(BigDecimal.ZERO, receipt.header.totalAmount)
-        assertNull(receipt.header.invoiceNumber)
+        assertEquals("INV-1", receipt.header.invoiceNumber)
         assertNull(receipt.header.posTime)
         val item = receipt.items.single()
         assertEquals("Hleb", item.name)
         assertEquals(BigDecimal.ONE, item.quantity)
         assertEquals(BigDecimal("89.99"), item.unitPrice)
+    }
+
+    @Test
+    fun `generates a stable invoice number when none is printed`() {
+        val first = LlmReceipt(invoiceNumber = "  ").toFiscalReceipt(journal = "same text")
+        val second = LlmReceipt(invoiceNumber = null).toFiscalReceipt(journal = "same text")
+        val other = LlmReceipt().toFiscalReceipt(journal = "other text")
+
+        assertTrue(first.header.invoiceNumber.startsWith(GENERATED_INVOICE_PREFIX))
+        assertEquals(first.header.invoiceNumber, second.header.invoiceNumber)
+        assertNotEquals(first.header.invoiceNumber, other.header.invoiceNumber)
     }
 }

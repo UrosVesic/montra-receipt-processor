@@ -10,7 +10,6 @@ import java.time.OffsetDateTime
 data class FiscalReceipt(
     val header: ReceiptHeader,
     val items: List<ReceiptItem>,
-    /** OCR text of the image. */
     val journal: String?,
     val verificationUrl: String? = null,
 )
@@ -26,7 +25,7 @@ data class ReceiptHeader(
     val invoiceType: InvoiceType = InvoiceType.NORMAL,
     val transactionType: TransactionType = TransactionType.SALE,
     val payments: List<Payment> = emptyList(),
-    val invoiceNumber: String?,
+    val invoiceNumber: String,
     val totalAmount: BigDecimal,
     val sdcTime: OffsetDateTime?,
 )

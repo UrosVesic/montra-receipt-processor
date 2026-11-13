@@ -21,7 +21,7 @@ class ReceiptCategorizationServiceTest {
     private val receipt = FiscalReceipt(
         header = ReceiptHeader(
             taxId = "104052135", businessName = "NAFTNA INDUSTRIJA SRBIJE", locationName = "БС Пожаревац 1",
-            address = null, city = null, posTime = null, invoiceNumber = null,
+            address = null, city = null, posTime = null, invoiceNumber = "INV-1",
             totalAmount = BigDecimal("7522.20"), sdcTime = null,
         ),
         items = listOf(
