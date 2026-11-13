@@ -70,9 +70,11 @@ class ReceiptAttachmentRepository(private val jdbc: JdbcClient) {
     }
 
     /**
-     * Inserts a PHOTO row unless one with this S3 key exists (montra-api's confirm call may have
-     * won the race) or the receipt is gone / belongs to another user. Returns true if a row was
-     * written; false means there is nothing left to do for this message.
+     * Marks the photo ATTACHED. montra-api creates the row as PENDING together with the presigned
+     * URL, so this normally flips it and fills in the size; if that row is missing it is inserted
+     * (unless the receipt is gone / belongs to another user). An already ATTACHED row is left
+     * untouched (redelivery). Returns true if a row was written; false means there is nothing
+     * left to do for this message.
      */
     fun insertPhotoIfAbsent(photo: PhotoAttachment): Boolean =
         jdbc.sql(
@@ -82,7 +84,11 @@ class ReceiptAttachmentRepository(private val jdbc: JdbcClient) {
             select :userId, r.id, :bucket, :s3Key, :sizeBytes, :contentType, 'PHOTO', 'ATTACHED'
             from montra.receipts r
             where r.id = :receiptId and r.user_id = :userId
-            on conflict (s3_key) do nothing
+            on conflict (s3_key) do update
+                set status = 'ATTACHED',
+                    size_bytes = excluded.size_bytes,
+                    content_type = coalesce(montra.receipt_attachments.content_type, excluded.content_type)
+                where montra.receipt_attachments.status = 'PENDING'
             """.trimIndent(),
         )
             .param("userId", photo.userId)

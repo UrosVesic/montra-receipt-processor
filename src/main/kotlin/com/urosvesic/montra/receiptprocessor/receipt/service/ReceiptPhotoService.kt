@@ -11,8 +11,8 @@ class ReceiptPhotoService(private val attachments: ReceiptAttachmentRepository) 
     private val log = LoggerFactory.getLogger(javaClass)
 
     /**
-     * Records a photo uploaded through montra-api's presigned URL. Idempotent: S3 events are
-     * delivered at least once and montra-api's confirm call may already have inserted the row.
+     * Marks a photo uploaded through montra-api's presigned URL as ATTACHED (montra-api created
+     * the row PENDING). Idempotent: S3 events are delivered at least once.
      * If the receipt no longer exists (or isn't the user's), the message is dropped, not retried.
      */
     fun register(photo: PhotoAttachment) {
