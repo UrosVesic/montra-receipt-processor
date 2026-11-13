@@ -13,7 +13,6 @@ import io.mockk.runs
 import io.mockk.verify
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
-import tools.jackson.module.kotlin.jacksonMapperBuilder
 
 class SqsReceiptHandlerTest {
 
@@ -21,7 +20,7 @@ class SqsReceiptHandlerTest {
     private val processingService = mockk<ReceiptProcessingService>()
     private val photoService = mockk<ReceiptPhotoService>()
     private val handler =
-        SqsReceiptHandler(uploadService, processingService, photoService, jacksonMapperBuilder().build())
+        SqsReceiptHandler(uploadService, processingService, photoService)
 
     private fun message(id: String, body: String) = SQSEvent.SQSMessage().apply {
         messageId = id

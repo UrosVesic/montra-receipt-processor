@@ -3,6 +3,8 @@ package com.urosvesic.montra.receiptprocessor.handler
 import com.amazonaws.services.lambda.runtime.events.SQSBatchResponse
 import com.amazonaws.services.lambda.runtime.events.SQSEvent
 import com.amazonaws.services.lambda.runtime.events.models.s3.S3EventNotification
+import com.amazonaws.services.lambda.runtime.events.models.s3.S3EventNotification.S3EventNotificationRecord
+import com.amazonaws.services.lambda.runtime.serialization.events.LambdaEventSerializers
 import com.urosvesic.montra.receiptprocessor.handler.mapper.toPhotoAttachment
 import com.urosvesic.montra.receiptprocessor.handler.mapper.toReceiptUpload
 import com.urosvesic.montra.receiptprocessor.processing.service.ReceiptProcessingService
@@ -10,8 +12,6 @@ import com.urosvesic.montra.receiptprocessor.receipt.service.ReceiptPhotoService
 import com.urosvesic.montra.receiptprocessor.receipt.service.ReceiptUploadService
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
-import tools.jackson.databind.json.JsonMapper
-import tools.jackson.module.kotlin.readValue
 
 /**
  * SQS concerns only: parse S3 event messages, route each record by key prefix (receipts/ -> OCR + LLM,
@@ -23,13 +23,15 @@ class SqsReceiptHandler(
     private val uploadService: ReceiptUploadService,
     private val processingService: ReceiptProcessingService,
     private val photoService: ReceiptPhotoService,
-    private val mapper: JsonMapper,
 ) {
 
     private val log = LoggerFactory.getLogger(javaClass)
 
+    /** Same serializer the Lambda runtime uses for S3 events (Jackson mix-ins for the AWS event classes). */
+    private val s3EventSerializer =
+        LambdaEventSerializers.serializerFor(S3EventNotification::class.java, javaClass.classLoader)
+
     fun handle(event: SQSEvent): SQSBatchResponse {
-        //TODO: add one artificial failure to test DLQ (e.g. throw exception for a specific messageId)
         val failures = event.records.orEmpty().mapNotNull { message ->
             try {
                 handleMessage(message)
@@ -43,9 +45,10 @@ class SqsReceiptHandler(
     }
 
     private fun handleMessage(message: SQSEvent.SQSMessage) {
-        val notification = mapper.readValue<S3EventNotification>(message.body)
+        val notification = s3EventSerializer.fromJson(message.body)
 
-        notification.records.forEach { record ->
+        // records is null for the one-off s3:TestEvent message
+        notification.records.orEmpty().forEach { record ->
             val key = record.s3.`object`.key
             when {
                 key.startsWith("receipts/") -> handleScan(message, record)
@@ -55,7 +58,7 @@ class SqsReceiptHandler(
         }
     }
 
-    private fun handleScan(message: SQSEvent.SQSMessage, record: S3EventNotification.S3EventNotificationRecord) {
+    private fun handleScan(message: SQSEvent.SQSMessage, record: S3EventNotificationRecord) {
         val upload = record.toReceiptUpload()
         uploadService.register(upload)
             .also { needsProcessing ->

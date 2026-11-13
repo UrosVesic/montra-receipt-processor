@@ -24,6 +24,7 @@
         <kotlin.version>2.4.21</kotlin.version>
         <spring-cloud.version>2025.1.4</spring-cloud.version>
         <aws-lambda-java-events.version>3.16.1</aws-lambda-java-events.version>
+        <aws-lambda-java-serialization.version>1.4.1</aws-lambda-java-serialization.version>
         <aws-lambda-java-core.version>1.4.1</aws-lambda-java-core.version>
         <spring-cloud-aws.version>4.2.1</spring-cloud-aws.version>
         <typesafe.version>0.4.0</typesafe.version>
@@ -117,6 +118,13 @@
             <groupId>com.amazonaws</groupId>
             <artifactId>aws-lambda-java-events</artifactId>
             <version>${aws-lambda-java-events.version}</version>
+        </dependency>
+        <!-- Source: https://mvnrepository.com/artifact/com.amazonaws/aws-lambda-java-serialization -->
+        <dependency>
+            <groupId>com.amazonaws</groupId>
+            <artifactId>aws-lambda-java-serialization</artifactId>
+            <version>1.4.1</version>
+            <scope>compile</scope>
         </dependency>
         <dependency>
             <groupId>com.amazonaws</groupId>
