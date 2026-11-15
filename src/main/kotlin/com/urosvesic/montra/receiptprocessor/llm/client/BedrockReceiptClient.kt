@@ -2,6 +2,7 @@ package com.urosvesic.montra.receiptprocessor.llm.client
 
 import com.urosvesic.montra.receiptprocessor.llm.config.BedrockProperties
 import com.urosvesic.montra.receiptprocessor.llm.dto.LlmReceipt
+import org.slf4j.LoggerFactory
 import org.springframework.core.io.ClassPathResource
 import org.springframework.stereotype.Component
 import software.amazon.awssdk.services.bedrockruntime.BedrockRuntimeClient
@@ -29,6 +30,8 @@ class BedrockReceiptClient(
     private val properties: BedrockProperties,
     private val jsonMapper: JsonMapper,
 ) {
+    private val log = LoggerFactory.getLogger(javaClass)
+
 
     private val systemPrompt = ClassPathResource("llm/receipt-system-prompt.txt").getContentAsString(Charsets.UTF_8)
 
@@ -64,7 +67,16 @@ class BedrockReceiptClient(
             .inferenceConfig(InferenceConfiguration.builder().maxTokens(properties.maxTokens).build())
             .build()
 
-        val text = bedrock.converse(request).output().message().content()
+        val response = bedrock.converse(request)
+        log.info(
+            "Bedrock converse latencyMs={} inputTokens={} outputTokens={} stopReason={}",
+            response.metrics()?.latencyMs(),
+            response.usage()?.inputTokens(),
+            response.usage()?.outputTokens(),
+            response.stopReasonAsString(),
+        )
+
+        val text = response.output().message().content()
             .firstNotNullOfOrNull { it.text() }
             ?: error("Model returned no text")
 
