@@ -14,12 +14,12 @@ spring:
     import: "aws-parameterstore:/montra/receipt-processor/"
   datasource:
     # Supabase transaction pooler: prepared statements aren't supported -> prepareThreshold=0
-    url: jdbc:postgresql://${DB_HOST:aws-0-eu-west-1.pooler.supabase.com}:${DB_PORT:6543}/${DB_NAME:postgres}?sslmode=require&prepareThreshold=0
-    username: ${DB_USER:postgres.tzphjrfypqwwbaktfdho}
+    url: jdbc:postgresql://${DB_HOST:aws-0-eu-central-1.pooler.supabase.com}:${DB_PORT:6543}/${DB_NAME:postgres}?sslmode=require&prepareThreshold=0
+    username: ${DB_USER:postgres.tezpbnupyuelhyhavrxl}
     password: ${db-password}
     hikari:
       # one Lambda instance handles one batch at a time -> one connection is enough
-      maximum-pool-size: 1
+      maximum-pool\-size: 1
       minimum-idle: 0
       # the pooler drops idle connections; don't keep them for long
       idle-timeout: 60000
