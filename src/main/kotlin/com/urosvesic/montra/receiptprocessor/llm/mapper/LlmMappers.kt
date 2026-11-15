@@ -3,6 +3,7 @@ package com.urosvesic.montra.receiptprocessor.llm.mapper
 import com.urosvesic.montra.receiptprocessor.llm.dto.LlmItem
 import com.urosvesic.montra.receiptprocessor.llm.dto.LlmPayment
 import com.urosvesic.montra.receiptprocessor.llm.dto.LlmReceipt
+import com.urosvesic.montra.receiptprocessor.receipt.model.Currency
 import com.urosvesic.montra.receiptprocessor.receipt.model.FiscalReceipt
 import com.urosvesic.montra.receiptprocessor.receipt.model.Payment
 import com.urosvesic.montra.receiptprocessor.receipt.model.PaymentType
@@ -37,6 +38,7 @@ fun LlmReceipt.toFiscalReceipt(journal: String) = FiscalReceipt(
             ?: (GENERATED_INVOICE_PREFIX + UUID.nameUUIDFromBytes(journal.toByteArray())),
         // required by the schema; 0 makes a missing total fail validation instead of crashing
         totalAmount = totalAmount ?: BigDecimal.ZERO,
+        currency = Currency.normalize(currency),
         sdcTime = null,
     ),
     items = items.map(LlmItem::toReceiptItem),

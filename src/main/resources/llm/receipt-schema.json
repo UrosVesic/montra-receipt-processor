@@ -88,6 +88,36 @@
       "type": "number",
       "description": "Final amount paid (ЗА УПЛАТУ / Укупан износ / UKUPNO / Ukupno sa PDV-om). Not the tax total."
     },
+    "currency": {
+      "type": "string",
+      "enum": [
+        "RSD",
+        "EUR",
+        "USD",
+        "CHF",
+        "GBP",
+        "HUF",
+        "BAM",
+        "MKD",
+        "RON",
+        "CZK",
+        "PLN",
+        "DKK",
+        "NOK",
+        "SEK",
+        "TRY",
+        "RUB",
+        "BYN",
+        "AED",
+        "AUD",
+        "CAD",
+        "CNY",
+        "INR",
+        "JPY",
+        "KWD"
+      ],
+      "description": "ISO 4217 code of the currency the amounts are in, as printed (RSD/din/дин/динара -> RSD, € -> EUR, Ft -> HUF). RSD if unsure."
+    },
     "items": {
       "type": "array",
       "items": {
@@ -138,7 +168,8 @@
   "required": [
     "totalAmount",
     "items",
-    "transactionType"
+    "transactionType",
+    "currency"
   ],
   "additionalProperties": false
 }

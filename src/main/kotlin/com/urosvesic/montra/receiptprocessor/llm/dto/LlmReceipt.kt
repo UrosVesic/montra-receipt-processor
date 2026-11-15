@@ -22,6 +22,8 @@ data class LlmReceipt(
     val transactionType: String? = null,
     val payments: List<LlmPayment> = emptyList(),
     val totalAmount: BigDecimal? = null,
+    /** ISO 4217, e.g. RSD, EUR */
+    val currency: String? = null,
     val items: List<LlmItem> = emptyList(),
 )
 

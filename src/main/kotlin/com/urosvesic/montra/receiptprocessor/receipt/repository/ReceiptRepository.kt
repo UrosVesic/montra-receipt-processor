@@ -33,11 +33,11 @@ class ReceiptRepository(private val jdbc: JdbcClient) {
             insert into montra.receipts (
                 user_id, source, status, tax_id, business_name, location_name, address, city,
                 pos_time, invoice_type, transaction_type, payments, invoice_number, total_amount,
-                sdc_time, journal, verification_url, category)
+                sdc_time, journal, verification_url, category, currency)
             values (
                 :userId, :source, :status, :taxId, :businessName, :locationName, :address, :city,
                 :posTime, :invoiceType, :transactionType, cast(:payments as jsonb), :invoiceNumber,
-                :totalAmount, :sdcTime, :journal, :verificationUrl, :category)
+                :totalAmount, :sdcTime, :journal, :verificationUrl, :category, :currency)
             on conflict (user_id, invoice_number)
             do update set user_id = excluded.user_id
             returning id, (xmax = 0) as created
@@ -61,6 +61,7 @@ class ReceiptRepository(private val jdbc: JdbcClient) {
             .param("journal", receipt.journal)
             .param("verificationUrl", receipt.verificationUrl)
             .param("category", category?.name)
+            .param("currency", h.currency)
             .query { rs, _ -> SavedReceipt(rs.getObject("id", UUID::class.java), rs.getBoolean("created")) }
             .single()
     }

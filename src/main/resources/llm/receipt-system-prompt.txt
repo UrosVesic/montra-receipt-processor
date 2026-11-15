@@ -17,3 +17,4 @@ Rules:
 - invoiceNumber is the receipt/invoice/order number printed on the document (ПФР број рачуна, broj računa, order id).
 - Keep text in the script it is printed in; do not transliterate.
 - If something is not on the receipt, use null. Never invent values.
+- currency is the ISO 4217 code of the amounts as printed: RSD, din, дин, динара -> RSD; €/EUR -> EUR; Ft -> HUF; KM -> BAM; ден -> MKD. Serbian fiscal receipts are always RSD. If unsure, use RSD.
