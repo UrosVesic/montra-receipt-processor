@@ -5,11 +5,13 @@ import com.urosvesic.montra.receiptprocessor.llm.config.BedrockConfig
 import com.urosvesic.montra.receiptprocessor.llm.config.BedrockProperties
 import com.urosvesic.montra.receiptprocessor.ocr.client.RekognitionTextClient
 import com.urosvesic.montra.receiptprocessor.ocr.config.RekognitionConfig
+import com.urosvesic.montra.receiptprocessor.receipt.client.UploadZoneClient
 import com.urosvesic.montra.receiptprocessor.receipt.model.ReceiptUpload
 import java.math.BigDecimal
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable
+import software.amazon.awssdk.services.s3.S3Client
 import tools.jackson.module.kotlin.jacksonMapperBuilder
 
 /**
@@ -27,6 +29,7 @@ class OcrLlmReceiptServiceLiveTest {
             BedrockProperties(modelId = "eu.anthropic.claude-haiku-4-5-20251001-v1:0"),
             jacksonMapperBuilder().build(),
         ),
+        UploadZoneClient(S3Client.create()),
     )
 
     @Test

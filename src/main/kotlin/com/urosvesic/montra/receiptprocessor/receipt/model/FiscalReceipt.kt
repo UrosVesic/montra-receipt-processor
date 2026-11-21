@@ -1,6 +1,7 @@
 package com.urosvesic.montra.receiptprocessor.receipt.model
 
 import java.math.BigDecimal
+import java.time.LocalDateTime
 import java.time.OffsetDateTime
 
 /**
@@ -21,7 +22,10 @@ data class ReceiptHeader(
     val locationName: String?,
     val address: String?,
     val city: String?,
+    /** exact purchase instant; null when the receipt shows no readable time */
     val posTime: OffsetDateTime?,
+    /** wall-clock purchase time where it was bought; months and FX dates come from it */
+    val purchaseLocal: LocalDateTime? = null,
     val invoiceType: InvoiceType = InvoiceType.NORMAL,
     val transactionType: TransactionType = TransactionType.SALE,
     val payments: List<Payment> = emptyList(),

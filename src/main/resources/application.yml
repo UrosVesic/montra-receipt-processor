@@ -5,6 +5,9 @@ spring:
     banner-mode: off
     web-application-type: none
   cloud:
+    aws:
+      s3:
+        region: ${AWS_REGION:eu-central-1}
     function:
       definition: processReceipts
   # Loads every parameter under the prefix as a property:
@@ -19,7 +22,7 @@ spring:
     password: ${db-password}
     hikari:
       # one Lambda instance handles one batch at a time -> one connection is enough
-      maximum-pool\-size: 1
+      maximum-pool-size: 1
       minimum-idle: 0
       # the pooler drops idle connections; don't keep them for long
       idle-timeout: 60000
